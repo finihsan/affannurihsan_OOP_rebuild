@@ -26,25 +26,35 @@ public abstract class EntityShooter extends GameObject {
         updateMovement(delta);
     }
 
+    // Strategy Pattern Execution: Entity Movement
     public void updateMovement(float delta) {
         if (movementPattern != null && active) {
             movementPattern.move(this, delta);
         }
     }
 
+    // Strategy Pattern Execution: Uniform shootBullet method across Player, Fairy, Boss, and all EntityShooter subclasses
     public void shootBullet(BulletManager bulletManager) {
         if (shootingPattern != null && active && !isDestroyed()) {
             boolean isPlayer = (this instanceof Player);
-            float originX = x + width / 2f - 8f;
-            float originY = y + (isPlayer ? height : 0f);
-            shootingPattern.execute(originX, originY, bulletManager, isPlayer);
+            shootingPattern.execute(x + width / 2f - 8f, y + (isPlayer ? height : 0f), bulletManager, isPlayer);
         }
     }
 
-    public ShootingPattern getShootingPattern() { return shootingPattern; }
-    public void setShootingPattern(ShootingPattern shootingPattern) { this.shootingPattern = shootingPattern; }
+    // Dependency Injection & Dynamic Strategy Swapping
+    public ShootingPattern getShootingPattern() {
+        return shootingPattern;
+    }
 
-    public EntityMovementPattern getMovementPattern() { return movementPattern; }
-    public void setMovementPattern(EntityMovementPattern movementPattern) { this.movementPattern = movementPattern; }
+    public void setShootingPattern(ShootingPattern shootingPattern) {
+        this.shootingPattern = shootingPattern;
+    }
+
+    public EntityMovementPattern getMovementPattern() {
+        return movementPattern;
+    }
+
+    public void setMovementPattern(EntityMovementPattern movementPattern) {
+        this.movementPattern = movementPattern;
+    }
 }
-

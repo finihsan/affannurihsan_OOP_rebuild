@@ -93,16 +93,34 @@ public class InputHandler {
         moveCommand.set(dx * delta * speedMult, dy * delta * speedMult);
         activeCommands.add(moveCommand);
 
-        // 3. Shoot Command (Holding Z key - continuous stream)
-        if (Gdx.input.isKeyPressed(keyShoot)) {
+        // 3. Shoot Command (Holding Z or J key - continuous stream)
+        if (Gdx.input.isKeyPressed(keyShoot) || Gdx.input.isKeyPressed(Input.Keys.J)) {
             activeCommands.add(shootCommand);
         }
 
-        // 4. Bomb / Spell Card Command (X key - tap once)
-        if (Gdx.input.isKeyJustPressed(keyBomb)) {
+        // 4. Bomb / Spell Card Command (X or K key - tap once)
+        if (Gdx.input.isKeyJustPressed(keyBomb) || Gdx.input.isKeyJustPressed(Input.Keys.K)) {
             activeCommands.add(bombCommand);
         }
 
         return activeCommands;
+    }
+
+    // ==========================================
+    // BACKWARD COMPATIBILITY DIRECT EXECUTION API
+    // ==========================================
+    public void handleInput(Player player, BulletManager bulletManager, List<GameObject> entities, float delta) {
+        if (player == null || player.isDestroyed()) return;
+        if (entities != null) {
+            setEntities(entities);
+        }
+        List<Command> commands = handleInput(delta);
+        for (Command command : commands) {
+            command.execute(player, bulletManager);
+        }
+    }
+
+    public void handleInput(Player player, BulletManager bulletManager, float delta) {
+        handleInput(player, bulletManager, null, delta);
     }
 }

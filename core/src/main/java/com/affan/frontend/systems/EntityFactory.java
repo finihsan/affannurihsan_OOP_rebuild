@@ -73,7 +73,6 @@ public class EntityFactory {
         return bullet;
     }
 
-
     public static Bullet createEnemyBullet(float x, float y, int damage) {
         return createEnemyBullet(x, y, damage, "bullet_danmaku");
     }

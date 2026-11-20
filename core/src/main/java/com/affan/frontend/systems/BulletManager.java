@@ -6,8 +6,9 @@ import com.affan.frontend.objects.bullets.Bullet;
 import com.affan.frontend.objects.bullets.BulletType;
 import com.affan.frontend.objects.items.Item;
 import com.affan.frontend.objects.items.ItemType;
+import com.affan.frontend.objects.patterns.bulletStrategy.FantasySealMovement;
 import com.affan.frontend.objects.patterns.bulletStrategy.HomingBulletMovement;
-
+import com.affan.frontend.objects.patterns.shootingStrategy.RingShot;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -21,7 +22,7 @@ public class BulletManager {
 
     private Queue<Bullet> playerBulletPool;
     private Queue<Bullet> enemyBulletPool;
-    private List<GameObject> entities; // [ADDITION] Add field to hold the arena entity list
+    private List<GameObject> entities;
 
     public BulletManager() {
         activePlayerBullets = new ArrayList<>();
@@ -31,13 +32,9 @@ public class BulletManager {
     }
 
     // Object Pool Spawning for Player Bullets via EntityFactory
-    public Bullet spawnPlayerBullet(float x, float y, float vx, float vy, int damage) {
-        return spawnPlayerBullet(x, y, vx, vy, damage, "bullet_amulet");
-    }
-
     public Bullet spawnPlayerBullet(float x, float y, float vx, float vy, int damage, String spriteKey) {
-        Bullet bullet;
         String key = (spriteKey != null) ? spriteKey : "bullet_amulet";
+        Bullet bullet;
         if (!playerBulletPool.isEmpty()) {
             bullet = playerBulletPool.poll(); // Recycles pooled object
             bullet.init(x, y, vx, vy, BulletType.AMULET, damage, true);
@@ -50,14 +47,32 @@ public class BulletManager {
         return bullet;
     }
 
-    // Object Pool Spawning for Enemy Bullets via EntityFactory
-    public Bullet spawnEnemyBullet(float x, float y, float vx, float vy, int damage) {
-        return spawnEnemyBullet(x, y, vx, vy, damage, "bullet_danmaku");
+    public Bullet spawnPlayerBullet(float x, float y, float vx, float vy, int damage) {
+        return spawnPlayerBullet(x, y, vx, vy, damage, "bullet_amulet");
     }
 
+    // Spawns 8 giant homing Fantasy Seal spirit orbs for Player's Bomb Execution
+    // Strategy Composition: RingShot (Spawn Strategy) composed with FantasySealMovement (Trajectory Strategy)
+    public void spawnBombOrbs(float originX, float originY, GameObject targetEnemy, List<GameObject> entities) {
+        int orbCount = 8;
+        int orbDamage = 35; // 35 damage x 8 orbs = 280 total spell card damage potential!
+        
+        // RingShot composed with FantasySealMovement strategy!
+        List<GameObject> targetEntities = (entities != null) ? entities : this.entities;
+        RingShot ringShot = new RingShot(150f, orbCount, orbDamage, new FantasySealMovement(targetEnemy, targetEntities));
+        ringShot.execute(originX, originY, this, true);
+
+        System.out.println("[BulletManager] Spawned 8 Bomb Spirit Orbs via RingShot composed with FantasySealMovement!");
+    }
+
+    public void spawnBombOrbs(float originX, float originY, GameObject targetEnemy) {
+        spawnBombOrbs(originX, originY, targetEnemy, null);
+    }
+
+    // Object Pool Spawning for Enemy Bullets via EntityFactory
     public Bullet spawnEnemyBullet(float x, float y, float vx, float vy, int damage, String spriteKey) {
-        Bullet bullet;
         String key = (spriteKey != null) ? spriteKey : "bullet_danmaku";
+        Bullet bullet;
         if (!enemyBulletPool.isEmpty()) {
             bullet = enemyBulletPool.poll(); // Recycles pooled object
             bullet.init(x, y, vx, vy, BulletType.DANMAKU, damage, false);
@@ -70,12 +85,15 @@ public class BulletManager {
         return bullet;
     }
 
+    public Bullet spawnEnemyBullet(float x, float y, float vx, float vy, int damage) {
+        return spawnEnemyBullet(x, y, vx, vy, damage, "bullet_danmaku");
+    }
+
     public void update(float delta, float screenWidth, float screenHeight) {
         // Safe update & recycling of player bullets using Iterator
         Iterator<Bullet> pIter = activePlayerBullets.iterator();
         while (pIter.hasNext()) {
             Bullet bullet = pIter.next();
-            // [ADDITION] Insert this check right before bullet.update(delta):
             if (entities != null && bullet.getMovementPattern() instanceof HomingBulletMovement homing && homing.getEntities() == null) {
                 homing.setEntities(entities);
             }
@@ -137,6 +155,20 @@ public class BulletManager {
             bullet.destroy();
             pIter.remove();
             playerBulletPool.offer(bullet);
+        }
+    }
+
+    public void freePlayerBullet(Bullet bullet) {
+        if (activePlayerBullets.remove(bullet)) {
+            bullet.destroy();
+            playerBulletPool.offer(bullet);
+        }
+    }
+
+    public void freeEnemyBullet(Bullet bullet) {
+        if (activeEnemyBullets.remove(bullet)) {
+            bullet.destroy();
+            enemyBulletPool.offer(bullet);
         }
     }
 

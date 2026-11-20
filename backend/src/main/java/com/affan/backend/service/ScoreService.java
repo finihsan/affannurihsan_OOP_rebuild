@@ -39,7 +39,7 @@ public class ScoreService {
 
     public List<Score> getLeaderboard(Integer limit) {
         // TODO: Use scoreRepository to find the Top Scores and provide the appropriate parameter
-        return scoreRepository.findAllByOrderByPointDesc(PageRequest.of(0, limit));
+        return scoreRepository.findTopScores(PageRequest.of(0, limit));
     }
 
     public void deleteScore(UUID scoreId) {

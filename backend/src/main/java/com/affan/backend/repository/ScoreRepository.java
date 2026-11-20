@@ -16,5 +16,5 @@ public interface ScoreRepository extends JpaRepository<Score, UUID> {
     List<Score> findAllByOrderByPointDesc(Pageable pageable);
 
     @Query("SELECT s FROM Score s ORDER BY s.point DESC")
-    List<Score> findTopScores(Integer limit);
+    List<Score> findTopScores(Pageable pageable);
 }

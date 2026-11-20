@@ -2,12 +2,15 @@ package com.affan.frontend.objects.bullets;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Rectangle;
 import com.affan.frontend.objects.Collidable;
 import com.affan.frontend.objects.GameObject;
 import com.affan.frontend.objects.enemies.Enemy;
 import com.affan.frontend.objects.patterns.bulletStrategy.BulletMovementPattern;
 
 public class Bullet extends GameObject {
+    private static final float PLAYER_SHOT_HITBOX = 12f;
+
     private BulletType bulletType;
     private int damage;
     private float vx;
@@ -15,6 +18,7 @@ public class Bullet extends GameObject {
     private float angle = 90f;
     private boolean isPlayerBullet;
     private boolean grazed;
+
     private BulletMovementPattern movementPattern;
 
     public Bullet(float x, float y, BulletType bulletType, int damage) {
@@ -76,6 +80,7 @@ public class Bullet extends GameObject {
         if (movementPattern != null) {
             movementPattern.move(this, delta);
         } else {
+            // Default Bullet movement using velocity components
             this.x += vx * delta;
             this.y += vy * delta;
         }
@@ -99,9 +104,17 @@ public class Bullet extends GameObject {
     public float getAngle() { return angle; }
     public void setAngle(float angle) { this.angle = angle; }
 
+    public BulletMovementPattern getMovementPattern() { return movementPattern; }
+    public void setMovementPattern(BulletMovementPattern movementPattern) { this.movementPattern = movementPattern; }
+
     public boolean hasBeenGrazed() { return grazed; }
     public void setGrazed(boolean grazed) { this.grazed = grazed; }
 
-    public BulletMovementPattern getMovementPattern() { return movementPattern; }
-    public void setMovementPattern(BulletMovementPattern movementPattern) { this.movementPattern = movementPattern; }
+    public Rectangle getShotHitbox() {
+        if (!isPlayerBullet) {
+            return getCoreHitbox();
+        }
+        return new Rectangle(x + (width - PLAYER_SHOT_HITBOX) / 2f, y + (height - PLAYER_SHOT_HITBOX) / 2f,
+                PLAYER_SHOT_HITBOX, PLAYER_SHOT_HITBOX);
+    }
 }

@@ -120,6 +120,7 @@ public abstract class GameObject implements Collidable {
         }
     }
 
+    public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
 
     public float getStateTime() { return stateTime; }

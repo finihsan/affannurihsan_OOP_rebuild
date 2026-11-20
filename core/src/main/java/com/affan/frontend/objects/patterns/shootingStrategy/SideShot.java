@@ -21,9 +21,9 @@ public class SideShot implements ShootingPattern {
     private int damage;
     private float horizontalOffset; // Lateral distance from entity center (e.g. 24px)
     private float verticalOffset;   // Vertical distance from entity nozzle (e.g. -16px)
-    private float leftAngle;        // Launch angle for left flank (default: 120 deg in EoSD)
-    private float rightAngle;       // Launch angle for right flank (default: 60 deg in EoSD)
-    private boolean dualSides;      // true: both left & right; false: single flank
+    private float leftAngle;         // Launch angle for left flank (default: 120 deg in EoSD)
+    private float rightAngle;        // Launch angle for right flank (default: 60 deg in EoSD)
+    private boolean dualSides;       // true: both left & right; false: single flank
     private BulletMovementPattern bulletMovementPattern;
     private String spriteKey;
 
@@ -126,4 +126,3 @@ public class SideShot implements ShootingPattern {
     public String getSpriteKey() { return spriteKey; }
     public void setSpriteKey(String spriteKey) { this.spriteKey = spriteKey; }
 }
-
