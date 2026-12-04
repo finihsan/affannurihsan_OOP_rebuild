@@ -7,8 +7,8 @@ import com.affan.frontend.objects.patterns.entityStrategy.FixedMovement;
 import com.affan.frontend.systems.LevelWaveManager;
 
 import java.util.List;
+import java.util.Random;
 import java.util.function.Supplier;
-import java.util.*;
 
 public abstract class NonSpellState implements WaveState {
     private static final float TEST_TIMEOUT_SECONDS = 4f;
@@ -35,97 +35,70 @@ public abstract class NonSpellState implements WaveState {
     // ====================================================
     // Core Methods
     // ====================================================
-
-    // TODO: Implement the methods inherited from WaveState, namely:
-
-    // When entering the State:
-    // 1. Use LevelWaveManager to *get* the `Boss`!
-    // 2. If there is no Boss, or it's destroyed, *spawn* one at coordinates (320, 464) named "Rumia", with HP matching the current phase life.
-    // 3. Set the boss's life to match the current phase's life.
-    // 4. Configure the boss to survive at zero HP.
-    // 5. Check whether *introSeconds* is greater than 0:
-    //    - If YES: the Boss cannot take *damage*, its *collidable* flag follows whatever *state it is in intro collidable*, and set its *movementPattern* by creating the intro movement.
-    //    - If NO: the Boss can take *damage*, is *collidable*, and its *movementPattern* is `BossGlide.random(boss, GLIDE_DISTANCE, GLIDE_SECONDS, random)`.
-    // 6. Populate the `attacks` variable by creating the attacks.
-    //    Get the player argument for creating attacks from `manager`.
-    // 7. Set `currentAttack` to `null`.
-
     @Override
-    public void onEnter(LevelWaveManager manager)
-    {
+    public void onEnter(LevelWaveManager manager) {
+        phaseTimer = 0f;
         Boss boss = manager.getBoss();
-
-        if (boss == null || boss.isDestroyed())
-        {
-            manager.spawnBoss(320,  464, "Rumia", getPhaseLife());
+        if (boss == null || boss.isDestroyed()) {
+            boss = manager.spawnBoss(320f, 464f, "Rumia", getPhaseLife());
         }
-
-        boss.setLife(getLifeThreshold());
+        boss.setLife(getPhaseLife());
         boss.setSurvivesAtZeroHp(true);
 
-        if(getIntroSeconds() > 0)
-        {
+        if (getIntroSeconds() > 0f) {
             boss.setDamageable(false);
             boss.setCollidable(isCollidableDuringIntro());
             boss.setMovementPattern(createIntroMovement(boss));
-        }
-        else{
+        } else {
             boss.setDamageable(true);
             boss.setCollidable(true);
             boss.setMovementPattern(BossGlide.random(boss, GLIDE_DISTANCE, GLIDE_SECONDS, random));
         }
+
         attacks = createAttacks(manager.getPlayer());
         currentAttack = null;
+        System.out.println("[" + getClass().getSimpleName() + "] " + getPhaseName());
     }
 
-    // When updating:
-    // 1. Increment `phaseTimer` by `delta`.
-    // 2. Fetch the `Boss` from `manager` (just *get*, don't spawn).
-    // 3. If the Boss exists (not `null`), is not destroyed, and `phaseTimer >= getIntroSeconds()`:
-    //    3.1. If `currentAttack` is `null`, make the boss *collidable* and able to take *damage*, then start the *attack* at index 0!
-    //    3.2. Update `currentAttack` with `boss`, `bulletManager` from `manager`, and `delta`.
-    //    3.3. If `currentAttack` is finished, start another boss attack by calling the helper to *pick another attack*.
-    // 4. Write the following variables:
-    //    - timeout = (manager.getPlayer() == null) ? TEST_TIMEOUT_SECONDS : getTimeoutSeconds(),
-    //    - hpCutoffReached = (boss != null && boss.getHp() < getLifeThreshold()).
-    // 5. If `hpCutoffReached || phaseTimer >= timeout`:
-    //    5.1. If boss is not `null`, set the boss's HP to the *life threshold*.
-    //    5.2. If `bulletManager` from `manager` is not `null`, clear enemy bullets. (HINT: who's in charge of the bullets on screen?)
-    //    5.3. Create the next state, and switch to it via `manager`.
-
-    // ====================================================
-    // Helper
-    // ====================================================
-
     @Override
-    public void update(LevelWaveManager manager, float delta)
-    {
+    public void update(LevelWaveManager manager, float delta) {
         phaseTimer += delta;
         Boss boss = manager.getBoss();
 
-        if (boss != null && !boss.isDestroyed() && phaseTimer >= getIntroSeconds())
-        {
-            if (currentAttack == null)
-            {
+        if (boss != null && !boss.isDestroyed() && phaseTimer >= getIntroSeconds()) {
+            if (currentAttack == null) {
                 boss.setCollidable(true);
                 boss.setDamageable(true);
                 startAttack(boss, 0);
             }
-            currentAttack.update(boss,manager.getBulletManager(), delta);
-
-            if(currentAttack.isFinished())
-            {
-                startAttack(boss,pickAnotherAttack());
+            currentAttack.update(boss, manager.getBulletManager(), delta);
+            if (currentAttack.isFinished()) {
+                startAttack(boss, pickAnotherAttack());
             }
-            timeout = (manager.getPlayer() == null) ? TEST_TIMEOUT_SECONDS : getTimeoutSeconds();
-            hpCutoffReached = (boss != null && boss.getHp() < getLifeThreshold());
         }
 
+        float timeout = (manager.getPlayer() == null) ? TEST_TIMEOUT_SECONDS : getTimeoutSeconds();
+        boolean hpCutoffReached = (boss != null && boss.getHp() < getLifeThreshold());
+
+        if (hpCutoffReached || phaseTimer >= timeout) {
+            if (boss != null) {
+                boss.setHp(getLifeThreshold());
+            }
+            if (manager.getBulletManager() != null) {
+                manager.getBulletManager().clearEnemyBullets(manager.getEntities());
+            }
+            manager.setState(createNextState());
+        }
     }
+
+    // ====================================================
+    // Helper
+    // ====================================================
     private void startAttack(Boss boss, int index) {
         currentIndex = index;
         currentAttack = attacks.get(index).get();
         boss.setMovementPattern(BossGlide.random(boss, GLIDE_DISTANCE, GLIDE_SECONDS, random));
+        System.out.println("[" + getClass().getSimpleName() + "] Rumia attack: " + currentAttack.getName());
     }
 
     private int pickAnotherAttack() {

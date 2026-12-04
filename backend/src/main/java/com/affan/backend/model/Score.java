@@ -1,39 +1,36 @@
 package com.affan.backend.model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.CreationTimestamp;
+
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
 @Table(name = "scores")
 public class Score {
-
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "score_id")
     private UUID scoreId;
 
+    @Column(name = "player_name", nullable = false)
     private String playerName;
+
+    @Column(name = "points", nullable = false)
     private Integer point;
 
+    @CreationTimestamp
+    @Column(name = "date_achieved", updatable = false)
     private LocalDateTime createdAt;
 
-    // Menampung waktu pembuatan data secara otomatis sebelum disimpan ke DB
-    @PrePersist
-    protected void onCreate() {
-        this.createdAt = LocalDateTime.now();
-    }
+    public Score() {}
 
-    // Constructor Default (Wajib untuk JPA)
-    public Score() {
-    }
-
-    // Constructor dengan Parameter
     public Score(String playerName, Integer point) {
         this.playerName = playerName;
         this.point = point;
     }
 
-    // Getter dan Setter
     public UUID getScoreId() {
         return scoreId;
     }

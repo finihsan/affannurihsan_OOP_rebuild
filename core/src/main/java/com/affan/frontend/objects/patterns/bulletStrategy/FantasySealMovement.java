@@ -38,8 +38,10 @@ public class FantasySealMovement implements BulletMovementPattern {
             bullet.setX(bullet.getX() + bullet.getVx() * delta);
             bullet.setY(bullet.getY() + bullet.getVy() * delta);
         } else {
-            // Dynamic Retargeting: If target is null or destroyed, find nearest active enemy from entities list!
-            if (target == null || target.isDestroyed()) {
+            // Dynamic Retargeting (per bullet): if the fixed target is gone, find the nearest living enemy.
+            // Kept in a local variable so one orb's search never overwrites the target shared by all orbs.
+            GameObject activeTarget = target;
+            if (activeTarget == null || activeTarget.isDestroyed()) {
                 if (entities != null) {
                     GameObject nearest = null;
                     float minDistanceSq = Float.MAX_VALUE;
@@ -54,15 +56,15 @@ public class FantasySealMovement implements BulletMovementPattern {
                             }
                         }
                     }
-                    target = nearest;
+                    activeTarget = nearest;
                 }
             }
 
             // Phase 2 (TH06 Homing Lock): Bullet steers towards target and accelerates
-            if (target != null && !target.isDestroyed()) {
+            if (activeTarget != null && !activeTarget.isDestroyed()) {
                 float targetAngle = (float) Math.toDegrees(Math.atan2(
-                        target.getY() - bullet.getY(),
-                        target.getX() - bullet.getX()
+                        activeTarget.getY() - bullet.getY(),
+                        activeTarget.getX() - bullet.getX()
                 ));
                 float diff = (targetAngle - bullet.getAngle()) % 360f;
                 if (diff > 180f) diff -= 360f;

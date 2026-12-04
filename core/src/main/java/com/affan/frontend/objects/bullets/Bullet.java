@@ -49,10 +49,10 @@ public class Bullet extends GameObject {
         this.y = y;
         this.vx = vx;
         this.vy = vy;
-        this.angle = (float) Math.toDegrees(Math.atan2(vy, vx));
         float mag = (float) Math.hypot(vx, vy);
+        this.speed = mag;
         if (mag > 0f) {
-            this.speed = mag;
+            this.angle = (float) Math.toDegrees(Math.atan2(vy, vx));
         }
         this.bulletType = bulletType;
         this.damage = damage;

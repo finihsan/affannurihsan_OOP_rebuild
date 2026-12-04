@@ -18,6 +18,9 @@ import com.affan.frontend.objects.patterns.entityStrategy.LinearEntityMovement;
 import com.affan.frontend.objects.patterns.entityStrategy.TargetPointMovement;
 import com.affan.frontend.systems.BulletManager;
 import com.affan.frontend.systems.CollisionReferee;
+import com.affan.frontend.systems.LevelWaveManager;
+import com.affan.frontend.states.Attack;
+import com.affan.frontend.states.RumiaAttacks;
 import com.affan.frontend.ui.GameHUD;
 
 import java.util.ArrayList;
@@ -377,6 +380,69 @@ public class Test {
         bManager9.clearPlayerBullets();
 
         System.out.println("\n=== Module 9 Test Completed Successfully ===");
+
+        // ==========================================
+        // MODULE 10: STATE & FACADE PATTERN (LEVEL WAVE MANAGER)
+        // ==========================================
+        System.out.println("\n\n=== TOUHOU OOP PRACTICUM - MODULE 10: STATE & FACADE PATTERNS ===");
+
+        List<GameObject> entities10 = new ArrayList<>();
+        BulletManager bManager10 = new BulletManager();
+        bManager10.setEntities(entities10);
+        Boss boss10 = new Boss("Cirno", 250);
+        Fairy fairy10 = new Fairy(150, 380, "Stage 1 Fairy", 20);
+
+        LevelWaveManager waveManager10 = new LevelWaveManager(entities10, bManager10, boss10, fairy10);
+        System.out.println("Initial Wave Manager State: " + waveManager10.getCurrentState().getClass().getSimpleName());
+
+        waveManager10.update(1.5f);
+        System.out.println("Active Enemy Bullets after Wave 1.5s Update: " + bManager10.getActiveEnemyBullets().size());
+
+        waveManager10.update(2.6f); // Total 4.1s elapsed -> transitions to BossPhase1State
+        System.out.println("Wave Manager State after 4.1s: " + waveManager10.getCurrentState().getClass().getSimpleName());
+
+        waveManager10.update(4.1f); // Total 8.2s elapsed -> transitions to BossPhase2State
+        System.out.println("Wave Manager State after 8.2s: " + waveManager10.getCurrentState().getClass().getSimpleName());
+
+        System.out.println("\n--- Module 10: Strategy Separation Checks (Rumia Non-Spell 1) ---");
+
+        // 1. Fantasy Seal: one shared FantasySealMovement must not age 8x faster across 8 orbs
+        BulletManager bombManager = new BulletManager();
+        bombManager.spawnBombOrbs(200, 100, null, new ArrayList<>());
+        Bullet orb = bombManager.getActivePlayerBullets().get(0);
+        float orbStartX = orb.getX();
+        bombManager.update(0.2f, 640, 640);
+        float expectedDriftX = orbStartX + orb.getVx() * 0.2f;
+        System.out.println("Fantasy Seal orb still drifting at 0.2s (shared instance, per-bullet time): "
+                + (Math.abs(orb.getX() - expectedDriftX) < 0.01f));
+
+        // 2. Zero-speed spawn from a recycled pool bullet must not inherit the old speed
+        BulletManager poolManager = new BulletManager();
+        Bullet fast = poolManager.spawnEnemyBullet(100, 100, 0f, -300f, 10);
+        fast.destroy();
+        poolManager.update(0.016f, 640, 640); // recycles the destroyed bullet into the pool
+        new RingShot(0f, 4, 10, new LinearBulletMovement()).withAngleOffset(45f).execute(100, 100, poolManager, false);
+        Bullet still = poolManager.getActiveEnemyBullets().get(0);
+        System.out.println("Zero-speed RingShot bullet: speed=" + still.getSpeed() + ", angle=" + still.getAngle());
+
+        // 3. SpreadShot speed layers (ECL count2): 1 way x 10 layers, 240 -> 78 px/s
+        BulletManager layerManager = new BulletManager();
+        new SpreadShot(240f, 1, 0f, 10).withLayers(10, 78f).execute(200, 400, layerManager, false);
+        List<Bullet> layered = layerManager.getActiveEnemyBullets();
+        System.out.println("Layered line: " + layered.size() + " bullets, fastest=" + layered.get(0).getSpeed()
+                + ", slowest=" + layered.get(layered.size() - 1).getSpeed());
+
+        // 4. Attack timeline (ECL Sub12) played through the boss via Strategy DI
+        BulletManager attackManager = new BulletManager();
+        Boss rumia = new Boss(192, 336, "Rumia", 250);
+        Attack lines = RumiaAttacks.layeredLines(null);
+        System.out.println("Sub12 timeline: " + lines.getVolleyCount() + " volleys, duration=" + lines.getDuration() + "s");
+        lines.update(rumia, attackManager, 0.5f);
+        System.out.println("Bullets after 0.5s of Sub12: " + attackManager.getActiveEnemyBullets().size() + " (expect 30)");
+        lines.update(rumia, attackManager, 2.6f);
+        System.out.println("Sub12 finished after 3.1s: " + lines.isFinished() + ", total bullets: "
+                + attackManager.getActiveEnemyBullets().size() + " (expect 70)");
+        System.out.println("\n=== Module 10 Test Completed Successfully ===");
     }
 
     // Non-static (Instance) Generic Method with Bounded Type Parameter <T extends GameObject>

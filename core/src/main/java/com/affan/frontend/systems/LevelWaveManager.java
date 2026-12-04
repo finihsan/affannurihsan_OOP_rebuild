@@ -46,8 +46,8 @@ public class LevelWaveManager {
     // Core Methods
     // ====================================================
     public void setState(WaveState newState) {
-        this.currentState = newState;
-        if (this.currentState != null) {
+        if (newState != null) {
+            this.currentState = newState;
             this.currentState.onEnter(this);
         }
     }

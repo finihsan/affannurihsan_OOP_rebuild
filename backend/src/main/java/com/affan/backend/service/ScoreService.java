@@ -19,7 +19,7 @@ public class ScoreService {
         return scoreRepository.save(score);
     }
 
-    public Optional<Score> getScoreByID(UUID scoreId) {
+    public Optional<Score> getScoreById(UUID scoreId) {
         return scoreRepository.findById(scoreId);
     }
 
@@ -31,25 +31,23 @@ public class ScoreService {
         return scoreRepository.findAllByOrderByCreatedAtDesc();
     }
 
-    public List<Score> getScoreAboveValue(Integer minValue){
-        // TODO: Use scoreRepository to find all scores in the database whose points are above a certain value
-        // use minValue as the lower bound of the point value
+    public List<Score> getScoreAboveValue(Integer minValue) {
         return scoreRepository.findByPointGreaterThan(minValue);
     }
 
     public List<Score> getLeaderboard(Integer limit) {
-        // TODO: Use scoreRepository to find the Top Scores and provide the appropriate parameter
         return scoreRepository.findTopScores(PageRequest.of(0, limit));
     }
 
     public void deleteScore(UUID scoreId) {
-        // TODO:
-        // 1. Find the score you want to delete using scoreRepository, then store that score (hint: see how it's done in getScoreById())
-        // 2. Check whether the score was found or not with `.orElseThrow(()-> new RuntimeException("Score with ID " + scoreId + " was not found"));`
-        // 3. Call delete() from scoreRepository to delete the score stored earlier
         Score score = scoreRepository.findById(scoreId)
-            .orElseThrow(() -> new RuntimeException("Score with ID " + scoreId + " was not found"));
-
+                .orElseThrow(() -> new RuntimeException("Score not found with ID: " + scoreId));
+        if (score.getPoint() == null) {
+            score.setPoint(0);
+        }
+        if (score.getPlayerName() == null) {
+            score.setPlayerName("");
+        }
         scoreRepository.delete(score);
     }
 }

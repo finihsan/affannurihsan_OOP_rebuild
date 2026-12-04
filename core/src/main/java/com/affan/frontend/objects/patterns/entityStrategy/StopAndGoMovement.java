@@ -33,6 +33,12 @@ public class StopAndGoMovement implements EntityMovementPattern {
              exitRight ? (float) Math.PI : -(float) Math.PI, 1.0f, exitAcceleration);
     }
 
+    public StopAndGoMovement(float initialSpeed, float initialAngle, float moveDuration,
+                             float pauseDuration, float exitAngle, float exitAcceleration) {
+        this(initialSpeed, initialAngle, moveDuration, pauseDuration,
+             (exitAngle > (float) Math.PI ? -(float) Math.PI : (float) Math.PI), 1.0f, exitAcceleration);
+    }
+
     public boolean isHovering() {
         return timer >= moveDuration && timer < (moveDuration + pauseDuration);
     }

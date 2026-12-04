@@ -51,7 +51,8 @@ public class CollisionReferee {
         }
 
         // 2. Mediator checks Enemy Bullets vs Player (Core Hitbox vs Graze Hitbox)
-        for (Bullet bullet : bulletManager.getActiveEnemyBullets()) {
+        List<Bullet> currentEnemyBullets = new ArrayList<>(bulletManager.getActiveEnemyBullets());
+        for (Bullet bullet : currentEnemyBullets) {
             if (bullet.isDestroyed()) continue;
 
             if (!player.isDestroyed()) {

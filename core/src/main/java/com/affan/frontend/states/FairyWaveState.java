@@ -37,8 +37,8 @@ public class FairyWaveState implements WaveState {
             event.execute(manager);
         }
         updateActiveFairies(manager, delta);
-        if ((timelineQueue.isEmpty() && manager.areAllFairiesDefeated()) || waveTimer > 33.5f) {
-            manager.setState(new StageClearState());
+        if ((timelineQueue.isEmpty() && manager.areAllFairiesDefeated()) || waveTimer >= 33.5f) {
+            manager.setState(new BossPhase1State());
         }
     }
 
